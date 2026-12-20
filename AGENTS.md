@@ -32,3 +32,11 @@ Explain any proposed changes in simple terms and log AI usage in `docs/AI_LOG.md
 - Swagger docs under `backend/public/v1/docs/` must describe real endpoints and statuses.
 - Milestone 3 routes are local-only because JWT and role protections are reserved for later milestones.
 - Use Composer (`flightphp/core` ^3.19, `zircote/swagger-php` ^6.12); vendor must stay untracked.
+
+
+## Milestone 4 working rules
+- Authentication and roles are verified server-side in backend/middleware; never trust role or user_id from frontend requests.
+- Only frontend/js/rest-client.js talks directly to the API; views remain plain HTML.
+- Every entity has a separate frontend/js/pages/*-page.js entrypoint.
+- Do not commit backend/config/config.php, vendor/ or logs/*.log.
+- Don't claim full end-to-end testing without running XAMPP, MariaDB and real browser checks.

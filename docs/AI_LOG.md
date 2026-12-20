@@ -39,3 +39,13 @@ Do not submit invented mistakes. If you have not yet found two, keep testing and
 - **Your actual test results:** [fill in exact route URLs, response status codes and examples after testing].
 - **Actual AI error 1 and fix:** [only write an issue you truly observed and how you corrected it].
 - **Actual AI error 2 and fix:** [only write a second genuine issue and fix].
+
+## Milestone 4 — draft disclosure
+
+Used ChatGPT to draft JWT authentication, role checks, logging, the AJAX frontend integration and a local startup guide based on course labs. **Verify and update this entry with your actual work and the results of your own testing before submitting.**
+
+AI correction 1: earlier Open Library service rejected a valid HTTPS response; confirmed with standalone `file_get_contents` test and replaced the custom response parsing.
+
+AI correction 2: an earlier sample curl command had Windows PowerShell quoting problems; solved by switching to PowerShell `Invoke-RestMethod` with `ConvertTo-Json`.
+
+The generated Milestone 4 code must be reviewed and tested in the real environment.

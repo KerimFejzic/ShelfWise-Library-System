@@ -1,18 +1,46 @@
 # ShelfWise — Library Management System
 
-IT 2001 Web Programming (2026/27), complete starter through **Milestone 3**.
+IT 2001 Web Programming · Milestone 4 working package.
 
-**Frontend:** static responsive HTML/CSS/JS prototype from M1. **Database:** six MySQL tables with sample records. **DAO:** PDO CRUD from M2. **Services:** validation, domain checks, and transaction-based loan inventory updates. **API:** FlightPHP JSON CRUD routes for all six entities. **Docs:** Swagger/OpenAPI PHP 8 attributes. **Third-party API:** Open Library ISBN metadata.
+A responsive SPA for books, categories, users, loans, reservations and fines, with PHP 8.2+, FlightPHP, PDO/MariaDB, JWT authentication, role-aware UI, Swagger, request/error logs and an Open Library lookup.
 
-## Get started
-Read [Milestone 3 setup and test guide](docs/MILESTONE3_GUIDE.md). Requires PHP 8.2+, XAMPP MySQL and Apache, Composer and `composer install` in `backend`.
+## Run locally
 
-For example, locally with the repository folder under `htdocs`:
-- `http://localhost/<your-path>/ShelfWise-Library-System/backend/api/books`
-- `http://localhost/<your-path>/ShelfWise-Library-System/backend/public/v1/docs/`
+See [Milestone 4 setup guide](docs/MILESTONE4_GUIDE.md). The short version:
 
-## Security boundaries
-Milestone 3 is for **local development**. API operations are not authenticated until Milestone 4 (Labs 07–08). Never expose this demo publicly or use real passwords. `backend/config/config.php`, `backend/vendor/` and runtime logs are excluded from Git.
+1. Start MariaDB. Import `database/shelfwise.sql` if needed.
+2. `cd backend && composer install`.
+3. Copy `backend/config/config.example.php` to ignored `backend/config/config.php`; set database settings and a long random `jwt_secret`.
+4. Set the demo administrator password using `backend/scripts/set_admin_password.php` (CLI only), or use your own admin account. Register a member from the frontend.
+5. From the project root run `php -S 127.0.0.1:8000 server.php`; open http://127.0.0.1:8000/.
+6. Swagger: http://127.0.0.1:8000/public/v1/docs/index.html
 
-## Submission
-Branch `milestone3`, PR to `main`, request reviewer `ibu-web-programming2001`. `docs/AI_LOG.md` must be completed using real reviews and observed mistakes.
+## Roles
+
+* **Admin:** full CRUD on six entities, including members, books and fines.
+* **Member:** browse books/categories, view own loans/fines/reservations, create own reservations and cancel own pending reservations.
+
+Sample account identities are `admin@shelfwise.test` (admin) and `member@shelfwise.test` (member). The sample SQL stores **placeholder hashes, not valid passwords**, so set your own admin password with the CLI tool and register a new member for real sign-in. Never publish actual passwords or JWT secrets.
+
+## Database entities and relationships
+
+* `categories` 1—N `books`
+* `users` 1—N `loans`; `books` 1—N `loans`
+* `users` 1—N `reservations`; `books` 1—N `reservations`
+* `loans` 1—0/1 `fines`
+
+## External API
+
+The Books view includes a live Open Library lookup by ISBN, displaying title, publication date, publisher and cover. The backend handles timeouts, invalid input and third-party failures with an error response and logs failures.
+
+## Security and logging
+
+JWT Bearer token required on protected endpoints, with 401 for unauthenticated and 403 for forbidden actions. Backend controls role and ownership; client-side view hiding is not security. Logs: `backend/logs/info.log`, `backend/logs/error.log` (ignored by Git). All secrets go in ignored `backend/config/config.php`.
+
+## Deployment
+
+The production URL will be added for Milestone 5; **not deployed yet**.
+
+## AI use
+
+See `AGENTS.md` and `docs/AI_LOG.md` for AI assistance disclosure.

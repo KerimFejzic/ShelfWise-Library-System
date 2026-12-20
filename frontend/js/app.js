@@ -1,42 +1,26 @@
-// Milestone 1: local static templates and sample data only. No backend calls yet.
-const validViews = ['dashboard','books','categories','members','loans','reservations','fines','profile','login','register'];
-const app = document.querySelector('#app');
-const navigation = document.querySelector('#navigation');
-const currentView = document.querySelector('#currentView');
-const menuButton = document.querySelector('#menuButton');
-
-function currentRoute() {
-  const route = window.location.hash.slice(1).toLowerCase();
-  return validViews.includes(route) ? route : 'dashboard';
+const PAGES={dashboard:DashboardPage,books:BooksPage,categories:CategoriesPage,members:MembersPage,
+ loans:LoansPage,reservations:ReservationsPage,fines:FinesPage,profile:ProfilePage,login:LoginPage,register:RegisterPage};
+const APP=document.querySelector('#app');
+const ADMIN_VIEWS=['members','fines'];
+function currentRoute(){const view=location.hash.slice(1).toLowerCase();return PAGES[view]?view:'dashboard';}
+async function renderView(){
+ let view=currentRoute();let user=Auth.getUser();
+ if(!user&&!['login','register'].includes(view)){location.hash='#login';view='login';}
+ if(user&&['login','register'].includes(view)){location.hash='#dashboard';view='dashboard';}
+ if(user&&!Auth.isAdmin()&&ADMIN_VIEWS.includes(view)){location.hash='#dashboard';view='dashboard';}
+ document.querySelectorAll('[data-view]').forEach(a=>{a.classList.toggle('active',a.dataset.view===view);a.hidden=!!user&&!Auth.isAdmin()&&ADMIN_VIEWS.includes(a.dataset.view);});
+ document.querySelector('.sidebar').classList.remove('open');
+ document.querySelector('#currentView').textContent=view.charAt(0).toUpperCase()+view.slice(1);
+ document.querySelector('#login-link').hidden=!!user;
+ document.querySelector('#logout-button').hidden=!user;
+ document.querySelector('#session-label').textContent=user?(user.role+' · '+user.full_name):'Guest';
+ APP.innerHTML='<p>Loading…</p>';
+ try {const response=await fetch('views/'+view+'.html');if(!response.ok)throw new Error('View unavailable');
+  APP.innerHTML='<div id="app-alert" role="alert" hidden></div>'+await response.text();
+  await PAGES[view].init();
+ }catch(error){APP.textContent='Could not load the page: '+error.message;}
 }
-
-async function renderView() {
-  const view = currentRoute();
-  document.querySelectorAll('[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === view));
-  currentView.textContent = view.charAt(0).toUpperCase() + view.slice(1);
-  document.querySelector('.sidebar').classList.remove('open');
-  try {
-    const response = await fetch(`views/${view}.html`);
-    if (!response.ok) throw new Error('Could not load template');
-    app.innerHTML = await response.text();
-    attachDemoActions();
-  } catch (error) {
-    app.innerHTML = '<div class="panel">Could not load the view. Please run this project through a local HTTP server (see README).</div>';
-  }
-}
-function attachDemoActions() {
-  app.querySelectorAll('[data-demo-action]').forEach(button => button.addEventListener('click', () => {
-    window.alert('This is a static Milestone 1 preview. Saving and editing will be implemented in later milestones.');
-  }));
-  app.querySelectorAll('form').forEach(form => form.addEventListener('submit', event => {
-    event.preventDefault();
-    window.alert('Form preview only. No information is sent or saved in Milestone 1.');
-  }));
-  app.querySelectorAll('[data-search]').forEach(input => input.addEventListener('input', () => {
-    const term = input.value.toLowerCase();
-    app.querySelectorAll('[data-filter]').forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(term); });
-  }));
-}
-menuButton.addEventListener('click', () => document.querySelector('.sidebar').classList.toggle('open'));
-window.addEventListener('hashchange', renderView);
+document.querySelector('#menuButton').onclick=()=>document.querySelector('.sidebar').classList.toggle('open');
+document.querySelector('#logout-button').onclick=Auth.logout;
+window.addEventListener('hashchange',renderView);
 renderView();

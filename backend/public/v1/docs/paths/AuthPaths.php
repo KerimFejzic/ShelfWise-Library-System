@@ -1,0 +1,6 @@
+<?php
+use OpenApi\Attributes as OA;
+#[OA\Post(path:'/api/auth/register',tags:['Auth'],summary:'Register a member',security:[],requestBody:new OA\RequestBody(required:true,content:new OA\JsonContent(type:'object',required:['full_name','email','password'],properties:[new OA\Property(property:'full_name',type:'string'),new OA\Property(property:'email',type:'string'),new OA\Property(property:'password',type:'string')])),responses:[new OA\Response(response:201,description:'Member registered'),new OA\Response(response:400,description:'Invalid data')])]
+#[OA\Post(path:'/api/auth/login',tags:['Auth'],summary:'Login and get JWT',security:[],requestBody:new OA\RequestBody(required:true,content:new OA\JsonContent(type:'object',required:['email','password'],properties:[new OA\Property(property:'email',type:'string'),new OA\Property(property:'password',type:'string')])),responses:[new OA\Response(response:200,description:'JWT token and user'),new OA\Response(response:401,description:'Invalid credentials')])]
+#[OA\Get(path:'/api/auth/session',tags:['Auth'],summary:'Current authenticated user',security:[['bearerAuth'=>[]]],responses:[new OA\Response(response:200,description:'Current user'),new OA\Response(response:401,description:'Unauthenticated')])]
+class ShelfWiseAuthPaths {}
